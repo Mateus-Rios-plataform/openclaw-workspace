@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+source "$(dirname "$0")/env.sh"
+echo -n "Ollama (${OLLAMA_BASE_URL}): "
+curl -s -m 3 "${OLLAMA_BASE_URL}/api/tags" >/dev/null && echo "ONLINE" || echo "OFFLINE"
+echo "Tamanho do .rag_db: $(du -sh "$WORKSPACE/.rag_db" 2>/dev/null | cut -f1)"
+echo -n "vault_watcher.py: "
+pgrep -f vault_watcher.py >/dev/null && echo "em execução (PID $(pgrep -f vault_watcher.py | head -1))" || echo "PARADO"
+echo -n "sentinel.sh: "
+[[ -f "$WORKSPACE/.tmp/sentinel.pid" ]] && kill -0 "$(cat "$WORKSPACE/.tmp/sentinel.pid")" && echo "em execução" || echo "PARADO"
+echo -n "Gateway: "
+curl -s -m 3 -o /dev/null http://127.0.0.1:18789/ && echo "ONLINE" || echo "OFFLINE"
+echo -n "cloudflared: "; [[ -x "$HOME/.local/bin/cloudflared" ]] && "$HOME/.local/bin/cloudflared" --version | head -1 || echo "AUSENTE"

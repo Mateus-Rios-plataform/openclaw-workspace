@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Registra cada commit do workspace no vault, em segundo plano. Nunca bloqueia nem falha o commit.
+ROOT="$(git rev-parse --show-toplevel)" || exit 0
+SUBJECT="$(git log -1 --pretty=%s)"
+BODY="$(printf 'Commit %s\n\n%s\n\nArquivos:\n%s' "$(git log -1 --pretty=%h)" \
+  "$(git log -1 --pretty=%b | grep -v '^Co-Authored-By:')" \
+  "$(git show --name-status --format= HEAD | head -40)")"
+mkdir -p "$ROOT/logs"
+"$ROOT/scripts/vault_log_bg.sh" openclaw-workspace sessao "Commit: $SUBJECT" "$BODY"
+exit 0

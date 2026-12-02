@@ -1,0 +1,41 @@
+# Segredos e credenciais (Zero-Trust)
+.env
+*.env
+openclaw.json
+openclaw.json.*
+config-journal-fingerprint.key
+/credentials/
+/client/
+/control/
+/agents/
+# Estado, cache, logs e dados locais
+/state/
+/tmp/
+/cache/
+/logs/
+/media/
+.tmp/
+.rag_db/
+.venv/
+/npm/
+memory/
+*.sqlite*
+*.lock
+__pycache__/
+*.pyc
+# Memória/sonhos dos agentes
+DREAMS.md
+**/DREAMS.md
+**/memory/
+# Links para fora do repo e repositórios aninhados
+vault
+projetos/*
+!projetos/openclaw-control-center
+/vault-local/
+.tools/
+config/local.env
+researcher-sandbox/*
+!researcher-sandbox/AGENTS.md
+
+# backups
+*.bak

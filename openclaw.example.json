@@ -1,0 +1,461 @@
+{
+  "models": {
+    "providers": {
+      "ollama_windows": {
+        "baseUrl": "http://<ollama-local>:11434/v1",
+        "apiKey": "<REDACTED>",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "qwen-32k",
+            "name": "Qwen 2.5 Coder 7B (Local RTX 5070)",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32768,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          },
+          {
+            "id": "qwen3",
+            "name": "Qwen3 8B (Local RTX 5070 — vault-local)",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 8192,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      },
+      "openrouter": {
+        "baseUrl": "https://openrouter.ai/api/v1",
+        "apiKey": "<REDACTED>",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+            "name": "Nemotron 3 Ultra 550B (Architect 1M)",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 1000000,
+            "maxTokens": 65536,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          },
+          {
+            "id": "particle-ai/particle-1:free",
+            "name": "Particle 1 (CLI Runner & Coder 1M)",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 65536,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          },
+          {
+            "id": "google/gemma-4-31b-it:free",
+            "name": "Gemma 4 31B IT (UI Vision & Fallback 262k)",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 262144,
+            "maxTokens": 16384,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          },
+          {
+            "id": "nvidia/nemotron-3.5-super-vl:free",
+            "name": "Nemotron 3.5 Super VL (Multimodal 1M)",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1000000,
+            "maxTokens": 32768,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          },
+          {
+            "id": "baidu/ernie-5.5-flash-preview:free",
+            "name": "ERNIE 5.5 Flash Preview (Researcher 1M)",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 1024000,
+            "maxTokens": 65536,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          },
+          {
+            "id": "inclusionai/ling-3.2-flash:free",
+            "name": "Ling 3.2 Flash (Docs Writer 1M)",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 1048576,
+            "maxTokens": 65536,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          },
+          {
+            "id": "nvidia/nemotron-3.5-lightning:free",
+            "name": "Nemotron 3.5 Lightning (Fast Router 1M)",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 1000000,
+            "maxTokens": 16384,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          },
+          {
+            "id": "mistralai/codestral-2501",
+            "name": "Codestral 2501 (TDD Tester — Free tier)",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 262144,
+            "maxTokens": 16384,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "tools": {
+    "exec": {
+      "mode": "full"
+    }
+  },
+  "agents": {
+    "defaults": {
+      "workspace": "<WORKSPACE_DIR>",
+      "systemAgent": {
+        "agentId": "orchestrator"
+      },
+      "model": {
+        "primary": "ollama_windows/qwen-32k",
+        "fallbacks": [
+          "google/gemini-3.5-flash-lite",
+          "cohere/command-a-reasoning-08-2025"
+        ]
+      },
+      "subagents": {
+        "maxConcurrent": 3
+      },
+      "authInheritance": {
+        "agentId": "orchestrator"
+      },
+      "timeoutSeconds": 1800
+    },
+    "entries": {
+      "orchestrator": {
+        "name": "Orquestrador Central (Hub-and-Spoke & HITL)",
+        "model": {
+          "primary": "google/gemini-3.5-flash-lite",
+          "fallbacks": [
+            "google/gemini-3.8-flash",
+            "cohere/command-a-reasoning-08-2025",
+            "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+            "ollama_windows/qwen-32k"
+          ]
+        },
+        "tools": {
+          "profile": "coding",
+          "deny": [
+            "exec"
+          ],
+          "alsoAllow": [
+            "group:messaging"
+          ]
+        },
+        "workspace": "<WORKSPACE_DIR>"
+      },
+      "architect": {
+        "name": "Arquiteto de Sistemas e Planejador (01-SPEC.md)",
+        "model": {
+          "primary": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "fallbacks": [
+            "cohere/command-a-reasoning-08-2025",
+            "google/gemini-3.8-flash",
+            "google/gemini-3.5-flash-lite",
+            "ollama_windows/qwen-32k"
+          ]
+        },
+        "tools": {
+          "profile": "coding",
+          "deny": [
+            "exec"
+          ]
+        }
+      },
+      "tdd-tester": {
+        "name": "Engenheiro de Testes TDD (Fase Red)",
+        "model": {
+          "primary": "cohere/command-a-reasoning-08-2025",
+          "fallbacks": [
+            "google/gemini-3.5-flash-lite",
+            "ollama_windows/qwen-32k"
+          ]
+        },
+        "tools": {
+          "profile": "coding"
+        }
+      },
+      "coder": {
+        "name": "Desenvolvedor Principal (Fases Green/Refactor)",
+        "model": {
+          "primary": "anthropic/claude-sonnet-5-5",
+          "fallbacks": []
+        },
+        "tools": {
+          "profile": "full"
+        },
+        "models": {
+          "anthropic/claude-sonnet-5-5": {
+            "agentRuntime": {
+              "id": "claude-cli"
+            }
+          }
+        }
+      },
+      "cli-runner": {
+        "name": "Executor de Terminal e Automação",
+        "model": {
+          "primary": "openrouter/particle-ai/particle-1:free",
+          "fallbacks": [
+            "cohere/command-a-reasoning-08-2025",
+            "google/gemini-3.5-flash-lite",
+            "ollama_windows/qwen-32k"
+          ]
+        },
+        "tools": {
+          "profile": "full"
+        }
+      },
+      "vault-local": {
+        "name": "Guardião Local, Cofre e Bibliotecário Zettelkasten",
+        "model": {
+          "primary": "ollama_windows/qwen-32k",
+          "fallbacks": [
+            "ollama_windows/qwen3"
+          ]
+        },
+        "tools": {
+          "profile": "coding",
+          "deny": [
+            "web_search",
+            "web_fetch",
+            "browser"
+          ]
+        }
+      },
+      "researcher": {
+        "name": "Pesquisador Web, Documentações e RAG",
+        "model": {
+          "primary": "cohere/command-a-reasoning-08-2025",
+          "fallbacks": [
+            "google/gemini-3.5-flash-lite",
+            "ollama_windows/qwen-32k"
+          ]
+        },
+        "tools": {
+          "profile": "coding"
+        }
+      },
+      "ui-vision": {
+        "name": "Auditor Visual e UI/UX Inspector",
+        "model": {
+          "primary": "google/gemini-3.5-flash-lite",
+          "fallbacks": [
+            "google/gemini-3.8-flash",
+            "openrouter/google/gemma-4-31b-it:free",
+            "openrouter/nvidia/nemotron-3.5-super-vl:free"
+          ]
+        },
+        "tools": {
+          "profile": "coding",
+          "deny": [
+            "browser",
+            "exec",
+            "web_fetch",
+            "web_search"
+          ]
+        }
+      },
+      "docs-writer": {
+        "name": "Documentador Técnico e Cronista",
+        "model": {
+          "primary": "google/gemini-3.5-flash-lite",
+          "fallbacks": [
+            "cohere/command-a-reasoning-08-2025",
+            "ollama_windows/qwen-32k"
+          ]
+        },
+        "tools": {
+          "profile": "coding",
+          "deny": [
+            "exec"
+          ]
+        }
+      }
+    },
+    "ownership": "explicit"
+  },
+  "meta": {
+    "migrations": {
+      "webhookListeners": true,
+      "modelPolicyAllowlist": true,
+      "utilityModelSeparation": true
+    },
+    "lastTouchedVersion": "2026.11.6"
+  },
+  "plugins": {
+    "entries": {
+      "google": {
+        "enabled": true
+      },
+      "groq": {
+        "enabled": true
+      },
+      "openrouter": {
+        "enabled": true
+      },
+      "cohere": {
+        "enabled": true
+      },
+      "whatsapp": {
+        "enabled": true
+      }
+    }
+  },
+  "wizard": {
+    "lastRunAt": "2026-11-20T16:48:30.733Z",
+    "lastRunVersion": "2026.11.6",
+    "lastRunCommand": "doctor",
+    "lastRunMode": "local"
+  },
+  "gateway": {
+    "auth": {
+      "mode": "token",
+      "token": "<REDACTED>"
+    },
+    "mode": "local"
+  },
+  "talk": {
+    "agentId": "orchestrator"
+  },
+  "skills": {
+    "entries": {
+      "coding-agent": {
+        "enabled": false
+      },
+      "openai-whisper-api": {
+        "enabled": false
+      },
+      "sherpa-onnx-tts": {
+        "enabled": false
+      }
+    },
+    "workshop": {
+      "autonomous": {
+        "mode": "off"
+      }
+    }
+  },
+  "channels": {
+    "whatsapp": {
+      "enabled": true,
+      "selfChatMode": true,
+      "dmPolicy": "allowlist",
+      "allowFrom": [
+        "<WHATSAPP_OPERADOR>"
+      ],
+      "groupPolicy": "disabled",
+      "sendReadReceipts": true
+    }
+  },
+  "commands": {
+    "ownerAllowFrom": [
+      "whatsapp:<WHATSAPP_OPERADOR>"
+    ]
+  },
+  "approvals": {
+    "exec": {
+      "enabled": true,
+      "mode": "targets",
+      "targets": [
+        {
+          "channel": "whatsapp",
+          "to": "<WHATSAPP_OPERADOR>"
+        }
+      ]
+    }
+  },
+  "bindings": [
+    {
+      "agentId": "orchestrator",
+      "match": {
+        "channel": "whatsapp"
+      }
+    }
+  ]
+}
