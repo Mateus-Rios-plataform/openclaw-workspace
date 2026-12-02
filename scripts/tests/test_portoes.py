@@ -27,7 +27,7 @@ class WorkspaceFalso(unittest.TestCase):
         os.environ["OPENCLAW_VERIFY_KEY"] = str(self.ws / "cfg" / "verify.key")
         self.addCleanup(lambda: os.environ.pop("OPENCLAW_VERIFY_KEY", None) if anterior is None
                         else os.environ.__setitem__("OPENCLAW_VERIFY_KEY", anterior))
-        for nome in ("gate.sh", "verify_frontend.sh", "verify_routes.cjs", "preview_tunnel.sh", "carimbo.py"):
+        for nome in ("gate.sh", "verify_frontend.sh", "verify_routes.cjs", "preview_tunnel.sh", "carimbo.py", "build_isolado.sh"):
             shutil.copy2(SCRIPTS / nome, self.ws / "scripts" / nome)
         (self.ws / "scripts" / "env.sh").write_text(
             f'export WORKSPACE="{self.ws}"\nexport VAULT_PROJ="$WORKSPACE/vault/02-Projetos-Ativos"\n')

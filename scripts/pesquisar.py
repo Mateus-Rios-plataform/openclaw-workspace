@@ -7,6 +7,7 @@ Ainda não há provedor de busca configurado: informe as URLs.
 Uso: pesquisar.py "tema" --url https://... [--url https://... ...]
 """
 import argparse
+import contextlib
 import datetime
 import ipaddress
 import json
@@ -45,13 +46,44 @@ def resolver_dns(host: str) -> list[str]:
     return sorted({info[4][0] for info in socket.getaddrinfo(host, None)})
 
 
-def conferir_destino(url: str, resolver=resolver_dns) -> str:
-    """Bloqueia nomes que apontam para a própria máquina ou para a rede interna."""
+def destino_publico(url: str, resolver=resolver_dns) -> list[str]:
+    """Resolve o nome UMA vez e devolve os IPs, todos públicos. Recusa nome que aponte para a rede interna."""
     validar_url(url)
-    for ip in resolver(urlparse(url).hostname):
+    ips = list(resolver(urlparse(url).hostname))
+    if not ips:
+        raise ValueError(f"o nome de {url} não resolve")
+    for ip in ips:
         if not ipaddress.ip_address(ip.split("%")[0]).is_global:
             raise ValueError(f"o endereço de {url} não é público")
+    return ips
+
+
+def conferir_destino(url: str, resolver=resolver_dns) -> str:
+    """Bloqueia nomes que apontam para a própria máquina ou para a rede interna."""
+    destino_publico(url, resolver)
     return url
+
+
+@contextlib.contextmanager
+def dns_fixo(host: str, ips: list[str]):
+    """Dentro do bloco, o nome só resolve para os IPs já conferidos (sem segunda consulta ao DNS).
+    Isso fecha o DNS rebinding: o IP validado é o IP usado. O nome segue valendo para Host e certificado."""
+    original = socket.getaddrinfo
+    alvo = host.lower()
+
+    def fixo(nome, porta, *args, **kwargs):
+        if isinstance(nome, str) and nome.lower() == alvo:
+            achados = []
+            for ip in ips:
+                achados.extend(original(ip.split("%")[0], porta, *args, **kwargs))
+            return achados
+        return original(nome, porta, *args, **kwargs)
+
+    socket.getaddrinfo = fixo
+    try:
+        yield
+    finally:
+        socket.getaddrinfo = original
 
 
 class _Texto(HTMLParser):
@@ -85,9 +117,10 @@ def baixar(url: str) -> str:
     sessao = requests.Session()
     sessao.trust_env = False
     for _ in range(5):  # cada redirecionamento é conferido de novo
-        conferir_destino(url)
-        r = sessao.get(url, timeout=30, allow_redirects=False, stream=True,
-                       headers={"User-Agent": "openclaw-research/1.0"})
+        ips = destino_publico(url)
+        with dns_fixo(urlparse(url).hostname, ips):
+            r = sessao.get(url, timeout=30, allow_redirects=False, stream=True,
+                           headers={"User-Agent": "openclaw-research/1.0"})
         if r.is_redirect:
             url = urljoin(url, r.headers["location"])
             continue

@@ -91,10 +91,12 @@ parar
 # Sem verificação automática válida não há preview nem pedido de #aprovar-ui
 "$WORKSPACE/scripts/verify_frontend.sh" "$SLUG" --check >&2 || exit 5
 
-# Pasta publicada: o build (dist/) ou, em site estático, public/ ou src/. Nunca a raiz do projeto.
+# Pasta publicada: o build (dist/) ou public/. Nunca a raiz do projeto. src/ só em site estático puro (sem
+# package.json), onde a própria src/ é o site; em projeto com build ela é código-fonte e não vai para a internet.
 ROOT=""
-for d in dist public src; do [[ -f "$PROJ_DIR/$d/index.html" ]] && { ROOT="$(realpath "$PROJ_DIR/$d")"; break; }; done
-[[ -n "$ROOT" ]] || { echo "ERRO: sem dist/, public/ ou src/ com index.html" >&2; exit 1; }
+for d in dist public; do [[ -f "$PROJ_DIR/$d/index.html" ]] && { ROOT="$(realpath "$PROJ_DIR/$d")"; break; }; done
+if [[ -z "$ROOT" && ! -e "$PROJ_DIR/package.json" && -f "$PROJ_DIR/src/index.html" ]]; then ROOT="$(realpath "$PROJ_DIR/src")"; fi
+[[ -n "$ROOT" ]] || { echo "ERRO: sem dist/ ou public/ com index.html (src/ só vale em site estático sem package.json)" >&2; exit 1; }
 [[ "$ROOT" == "$(realpath "$PROJ_DIR")"/* ]] || { echo "ERRO: a pasta a publicar aponta para fora do projeto" >&2; exit 1; }
 
 # Qualquer saída antes do sucesso encerra servidor e túnel: nada fica publicado sem aviso

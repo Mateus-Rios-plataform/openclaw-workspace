@@ -92,6 +92,8 @@ Python dependem de `ss` e `mkfifo`.
 - **Sem resposta no WhatsApp:** `openclaw channels status`, e confira se o número em `allowFrom` é exatamente o seu.
 - **Ollama inacessível no WSL:** use o IP do host Windows em `OLLAMA_BASE_URL` e libere a porta 11434.
 - **Gate recusa:** `scripts/gate.sh check <slug> plano` (ou `ui`) diz se o portão está aberto; `verify_frontend.sh <slug>` mostra por que a verificação falhou.
+- **"build não executado: bwrap não encontrado":** o build roda isolado e exige o bubblewrap (`sudo apt install bubblewrap`).
+  Se o build precisar de rede, rode `npm install` antes; só use `OPENCLAW_BUILD_SEM_ISOLAMENTO=1` sabendo do risco.
 - **"SEM VERIFICAÇÃO VÁLIDA" depois de atualizar:** o carimbo antigo (só o hash) não vale mais; rode `scripts/verify_frontend.sh <slug>`
   de novo. A chave do carimbo é criada na primeira verificação em `~/.config/openclaw/verify.key` (modo 0600); se ela
   tiver permissão aberta, rode `chmod 600` nela.

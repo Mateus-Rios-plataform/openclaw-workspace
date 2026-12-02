@@ -25,14 +25,27 @@ Este projeto coloca agentes de IA para escrever e executar código. A segurança
   A chave fica em `~/.config/openclaw/verify.key` (pasta 0700, arquivo 0600; `OPENCLAW_VERIFY_KEY` troca o caminho), é criada
   na primeira verificação e nunca na conferência. Gravar só o hash (o que `--fingerprint` imprime) não vale mais; chave
   ausente, com permissão aberta ou que seja atalho recusa tudo (falha fechada). Perdeu a chave: verifique de novo.
-- **Limite conhecido:** o build executa código do projeto (como qualquer `npm run build`). Os agentes ainda não rodam
-  em contêiner isolado.
+- **Build isolado:** `npm run build` roda por `scripts/build_isolado.sh` em bubblewrap: sem rede, sem a sua pasta pessoal,
+  sem as variáveis de ambiente do verificador (só `PATH`, `HOME` temporário e `CI`), `/tmp` próprio e só a pasta do projeto
+  gravável. Sem `bwrap` funcionando o build **não roda** (código 97); só `OPENCLAW_BUILD_SEM_ISOLAMENTO=1` libera, com aviso.
+  O `npm install` fica fora do isolamento (precisa de rede) e é feito por você antes da verificação.
+- **Limite conhecido:** o build ainda pode alterar o próprio projeto (inclusive `dist/`), e o que vai para `dist/` roda no
+  navegador de quem abre o preview. Os agentes ainda não rodam em contêiner isolado.
+- Nenhum script usa `npx` (ele baixaria ferramenta sem versão): o verificador usa o `vite` instalado no projeto e o
+  Playwright de `.tools/` fica fixo em uma versão exata.
+- PID e log do gateway ficam em `~/.local/state/openclaw/gateway/` (pasta 0700), nunca em `/tmp`. `sentinel.sh stop` só
+  encerra o PID se o processo for mesmo o sentinela (PID numérico maior que 1 e linha de comando conferida).
 
 ## Preview público
 
-`preview_tunnel.sh` publica **somente `dist/`** por um servidor estático próprio (`static_server.py`: somente leitura,
+`preview_tunnel.sh` publica **somente `dist/` ou `public/`** (`src/` só em site estático puro, sem `package.json`) por um servidor estático próprio (`static_server.py`: somente leitura,
 checagem de `Host`, sem seguir links simbólicos), por um túnel Cloudflare efêmero. Estado e PIDs ficam fora do repositório;
 `stop` encerra o túnel e o servidor. O túnel real depende do `cloudflared` e **não** é coberto por teste automático.
+
+## Pesquisa na web
+
+`pesquisar.py` só baixa URLs públicas: o nome é resolvido **uma vez**, todos os IPs precisam ser públicos e a conexão usa
+exatamente esses IPs (sem segunda consulta ao DNS, o que fecha o DNS rebinding). Cada redirecionamento repete a conferência.
 
 ## Registro e RAG locais
 

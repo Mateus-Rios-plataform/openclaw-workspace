@@ -156,14 +156,17 @@ uses_vite() { [[ -f package.json ]] && grep -q '"vite"' package.json; }
 if has_build; then
   [[ -d node_modules ]] || ! uses_vite || fail "node_modules ausente (rode npm install)"
   echo "== build"; uses_vite && rm -rf dist
-  if ! timeout 600 npm run build > "$ESTADO/build.log" 2>&1 7>&-; then
+  # o build roda isolado (sem rede, sem a pasta pessoal, só o projeto gravável); ver scripts/build_isolado.sh
+  if ! bash "$WORKSPACE/scripts/build_isolado.sh" "$PROJ" > "$ESTADO/build.log" 2>&1 7>&-; then
     tail -25 "$ESTADO/build.log"; fail "npm run build falhou ($(grep -c 'error TS' "$ESTADO/build.log") erros TS)"
   fi
   tail -6 "$ESTADO/build.log"
 fi
 if uses_vite; then
   [[ -f dist/index.html ]] || fail "build terminou sem gerar dist/index.html"
-  SERVE=(npx vite preview --host 127.0.0.1 --strictPort --port)
+  # nunca `npx`: ele baixaria e rodaria uma ferramenta sem versão; usa só o vite que o projeto instalou
+  [[ -x "$PROJ/node_modules/.bin/vite" ]] || fail "vite não está instalado no projeto (rode npm install; o verificador não baixa nada na hora)"
+  SERVE=("$PROJ/node_modules/.bin/vite" preview --host 127.0.0.1 --strictPort --port)
 else # site estático: serve dist/, public/ ou a raiz, o que tiver index.html
   ROOT=""; for d in dist public src .; do [[ -f "$d/index.html" ]] && { ROOT="$d"; break; }; done
   [[ -n "$ROOT" ]] || fail "nenhum index.html encontrado"

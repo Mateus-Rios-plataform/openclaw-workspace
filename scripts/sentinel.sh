@@ -35,7 +35,16 @@ cycle() {
 }
 case "${1:-run}" in
   once) cycle ;;
-  stop) [[ -f "$PIDFILE" ]] && kill "$(cat "$PIDFILE")" 2>/dev/null; rm -f "$PIDFILE" ;;
+  stop) # o arquivo de PID fica numa pasta que os agentes escrevem: só encerra se for MESMO o sentinela
+        # (PID numérico > 1 e linha de comando "sentinel.sh run"); nunca 0, 1, negativo ou texto
+        if [[ -f "$PIDFILE" && ! -L "$PIDFILE" ]]; then
+          p="$(head -c 20 "$PIDFILE" | tr -d "[:space:]")"
+          if [[ "$p" =~ ^[0-9]{1,9}$ ]] && (( p > 1 )) && [[ -r "/proc/$p/cmdline" ]] \
+             && tr "\0" " " < "/proc/$p/cmdline" | grep -qE "sentinel\.sh run"; then
+            kill "$p" 2>/dev/null
+          fi
+        fi
+        rm -f "$PIDFILE" ;;
   run)
     echo $$ > "$PIDFILE"; trap 'rm -f "$PIDFILE"' EXIT
     INTERVAL="${2:-30}"
