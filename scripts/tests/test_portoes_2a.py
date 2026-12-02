@@ -42,7 +42,10 @@ class Base(WorkspaceFalso):
     def aprovar_verificacao(self):
         r = self.rodar("verify_frontend.sh", "demo", "--fingerprint")
         self.assertEqual(r.returncode, 0, r.stderr)
-        (self.proj / ".tmp" / "verify.ok").write_text(r.stdout)
+        c = subprocess.run(["python3", "-I", str(self.ws / "scripts" / "carimbo.py"), "assinar", "demo", r.stdout.strip()],
+                           capture_output=True, text=True, timeout=30)
+        self.assertEqual(c.returncode, 0, c.stderr)
+        (self.proj / ".tmp" / "verify.ok").write_text(c.stdout)
 
     def ilegivel(self):
         p = self.proj / "src" / "ilegivel"

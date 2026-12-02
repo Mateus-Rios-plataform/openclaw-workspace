@@ -48,7 +48,9 @@ digital() {
 }
 [[ "$MODE" == "--fingerprint" ]] && { digital; exit; }
 if [[ "$MODE" == "--check" ]]; then
-  if atual="$(digital)" && [[ ! -L "$TMP" && -f "$STAMP" && ! -L "$STAMP" ]] && [[ "$(cat "$STAMP")" == "$atual" ]]; then exit 0; fi
+  # o carimbo é assinado (HMAC) com a chave do verificador: o hash puro não vale mais (ver scripts/carimbo.py)
+  if atual="$(digital)" && [[ ! -L "$TMP" && -f "$STAMP" && ! -L "$STAMP" ]] \
+     && python3 -I "$WORKSPACE/scripts/carimbo.py" conferir "$SLUG" "$atual" "$STAMP" 2>/dev/null; then exit 0; fi
   echo "SEM VERIFICAÇÃO VÁLIDA: rode scripts/verify_frontend.sh $SLUG"; exit 1
 fi
 "$WORKSPACE/scripts/gate.sh" check "$SLUG" plano || { echo "BLOQUEADO: SPEC não aprovada"; exit 4; }
@@ -207,6 +209,7 @@ done
 (( rotas_ok == 1 )) || fail "há rotas com erro ou vazias"
 atual="$(digital)" || fail "não foi possível calcular a digital do código (arquivo ou pasta ilegível?)"
 [[ "$atual" == "$testado" ]] || fail "o código ou o build mudou durante o teste das rotas; rode a verificação de novo"
-printf '%s\n' "$atual" > "$ESTADO/verify.ok" && no_tmp publicar "$ESTADO/verify.ok" verify.ok \
+carimbo="$(python3 -I "$WORKSPACE/scripts/carimbo.py" assinar "$SLUG" "$atual")" \
+  && printf '%s\n' "$carimbo" > "$ESTADO/verify.ok" && no_tmp publicar "$ESTADO/verify.ok" verify.ok \
   || fail "não foi possível gravar a aprovação"
 echo; echo "✅ APROVADO na verificação automática. Prints em $TMP/"

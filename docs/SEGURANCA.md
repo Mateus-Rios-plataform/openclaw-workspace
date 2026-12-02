@@ -21,6 +21,10 @@ Este projeto coloca agentes de IA para escrever e executar código. A segurança
 - `gate.sh plano|ui|check`: só avança com spec aprovada e, para o visual, com verificação válida do front-end.
 - `verify_frontend.sh`: roda build e abre as rotas num navegador headless; calcula uma **impressão digital** do projeto
   (inclui `dist/`) em estado privado fora do repositório. Mudou o código depois da verificação → a aprovação cai.
+- O carimbo gravado em `projetos/<slug>/.tmp/verify.ok` é **assinado** (HMAC-SHA256 do slug + digital, `scripts/carimbo.py`).
+  A chave fica em `~/.config/openclaw/verify.key` (pasta 0700, arquivo 0600; `OPENCLAW_VERIFY_KEY` troca o caminho), é criada
+  na primeira verificação e nunca na conferência. Gravar só o hash (o que `--fingerprint` imprime) não vale mais; chave
+  ausente, com permissão aberta ou que seja atalho recusa tudo (falha fechada). Perdeu a chave: verifique de novo.
 - **Limite conhecido:** o build executa código do projeto (como qualquer `npm run build`). Os agentes ainda não rodam
   em contêiner isolado.
 
@@ -52,10 +56,13 @@ e revise o que será publicado.
 
 - Agentes não rodam isolados (contêiner/usuário separado).
 - A aprovação ainda pode ser forjada por quem tem acesso de escrita ao workspace (não há assinatura criptográfica).
-  Na prática, isso inclui qualquer agente que tenha a ferramenta de execução: ele pode chamar `gate.sh` ou gravar o
-  carimbo da verificação (que é só um hash). "Aplicado por script" quer dizer que a aprovação é um estado gravado, não
-  que o script prove quem aprovou. Caminho de correção: abrir o portão só a partir do evento do canal do operador, fora
-  do alcance dos agentes, e assinar o carimbo com uma chave que os agentes não leiam.
+  Na prática, isso inclui qualquer agente que tenha a ferramenta de execução: ele pode chamar `gate.sh`. "Aplicado por
+  script" quer dizer que a aprovação é um estado gravado, não que o script prove quem aprovou.
+- O carimbo da verificação é assinado, mas a chave fica no mesmo usuário do Linux dos agentes: um agente com `exec` ou
+  com leitura livre de `~/.config` consegue ler a chave e assinar. A assinatura só protege contra agentes que não têm
+  `exec` nem esse acesso (negue-os na política de ferramentas). Para fechar o limite, a chave precisa pertencer a outro
+  usuário (por exemplo `openclaw-verify`), com `sudo` restrito a `scripts/carimbo.py`, e o portão só deve abrir a partir
+  do evento do canal do operador. Isso ainda não vem pronto.
 - API: cache sem expulsão, brecha de tempo (TOCTOU) em pastas intermediárias, processos netos não encerrados no timeout,
   dono do arquivo não testado (exige root).
 - A máscara cobre os formatos conhecidos; formatos novos de chave podem passar. Trate os logs como sensíveis.
