@@ -52,12 +52,17 @@ e revise o que será publicado.
 
 - Agentes não rodam isolados (contêiner/usuário separado).
 - A aprovação ainda pode ser forjada por quem tem acesso de escrita ao workspace (não há assinatura criptográfica).
+  Na prática, isso inclui qualquer agente que tenha a ferramenta de execução: ele pode chamar `gate.sh` ou gravar o
+  carimbo da verificação (que é só um hash). "Aplicado por script" quer dizer que a aprovação é um estado gravado, não
+  que o script prove quem aprovou. Caminho de correção: abrir o portão só a partir do evento do canal do operador, fora
+  do alcance dos agentes, e assinar o carimbo com uma chave que os agentes não leiam.
 - API: cache sem expulsão, brecha de tempo (TOCTOU) em pastas intermediárias, processos netos não encerrados no timeout,
   dono do arquivo não testado (exige root).
 - A máscara cobre os formatos conhecidos; formatos novos de chave podem passar. Trate os logs como sensíveis.
 
 > O isolamento do `researcher` (pasta `researcher-sandbox/`, só a ferramenta `web_fetch`) é uma configuração do `openclaw.json`
-> real; o `openclaw.example.json` traz o perfil padrão. Aplique o isolamento ao montar o seu.
+> real; o `openclaw.example.json` traz o perfil padrão, com `exec` negado ao `researcher` (que lê páginas da web, ou
+> seja, texto não confiável). Aplique o isolamento completo ao montar o seu.
 
 ## Reportar um problema
 

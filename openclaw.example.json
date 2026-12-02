@@ -318,7 +318,10 @@
           ]
         },
         "tools": {
-          "profile": "coding"
+          "profile": "coding",
+          "deny": [
+            "exec"
+          ]
         }
       },
       "ui-vision": {

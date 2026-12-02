@@ -15,7 +15,7 @@ conhecimento. Tudo roda na sua máquina (Linux ou WSL2); só o que você decidir
 |---|---|---|
 | **Agentes** | 8 papéis (orquestrador, arquiteto, coder, cli-runner, ui-vision, researcher, tdd-tester, docs-writer) mais o `vault-local` (Ollama), com personas, regras e roteamento por provedor para distribuir cota | `*/AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `AGENTS.md` |
 | **Skills** | 47 skills reutilizáveis (spec, TDD red/green, revisão, design, vault, preview…) | `skills/` |
-| **Esteira com portões** | `#aprovar <slug>` (plano) e `#aprovar-ui <slug>` (visual) aplicados por script, não por conversa | `scripts/gate.sh` |
+| **Esteira com portões** | `#aprovar <slug>` (plano) e `#aprovar-ui <slug>` (visual) gravados por script no estado do projeto, não por uma resposta de chat; o script não identifica quem o chama (limite conhecido em [`docs/SEGURANCA.md`](docs/SEGURANCA.md)) | `scripts/gate.sh` |
 | **Prova real do front-end** | build + rotas + prints + impressão digital; falha fechada | `scripts/verify_frontend.sh` |
 | **Preview seguro** | publica só o build estático por um túnel Cloudflare, sem expor o projeto | `scripts/preview_tunnel.sh`, `scripts/static_server.py` |
 | **Sentinela** | monitor leve (sem LLM) que avisa no WhatsApp quando Ollama e Gateway ficam online ou caem | `scripts/sentinel.sh` |
